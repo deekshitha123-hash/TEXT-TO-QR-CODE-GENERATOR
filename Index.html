@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 Text to QR Code Generator</title>
+
+<style>
+/* ======= Background Setup ======= */
+body {
+  margin: 0;
+  font-family: "Poppins", sans-serif;
+  overflow-x: hidden;
+  background: linear-gradient(180deg, #f8f5e4, #fafaf0);
+  color: #3b3a22;
+  text-align: center;
+  min-height: 100vh;
+}
+
+/* ======= Floating Bubbles Animation ======= */
+.bubble {
+  position: absolute;
+  bottom: -100px;
+  background: rgba(155, 175, 85, 0.3);
+  border-radius: 50%;
+  animation: rise 15s infinite ease-in;
+}
+
+@keyframes rise {
+  0% {
+    transform: translateY(0) scale(1);
+    opacity: 0.8;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120vh) scale(1.3);
+    opacity: 0;
+  }
+}
+
+/* ======= Main Container ======= */
+.container {
+  position: relative;
+  z-index: 5;
+  background: rgba(255, 255, 255, 0.9);
+  border: 2px solid #b2b266;
+  border-radius: 15px;
+  box-shadow: 0 8px 20px rgba(100, 100, 60, 0.25);
+  padding: 30px 40px;
+  display: inline-block;
+  margin-top: 60px;
+  transition: transform 0.3s ease;
+}
+
+.container:hover {
+  transform: scale(1.02);
+}
+
+h1 {
+  color: #4b5320;
+  font-size: 2rem;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px rgba(155, 155, 90, 0.3);
+}
+
+/* ======= Inputs and Buttons ======= */
+input, select, button {
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #b2b266;
+  font-size: 1rem;
+  margin: 8px;
+  outline: none;
+  transition: all 0.3s ease;
+}
+
+input[type="text"] {
+  width: 75%;
+  max-width: 400px;
+}
+
+select, input[type="color"] {
+  cursor: pointer;
+}
+
+button {
+  background: #b2b266;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+}
+
+button:hover {
+  background: #9ca65a;
+  transform: translateY(-2px);
+}
+
+/* ======= QR Canvas ======= */
+canvas {
+  margin-top: 20px;
+  background: white;
+  border-radius: 10px;
+  padding: 10px;
+  animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* ======= Download Button ======= */
+#downloadBtn {
+  display: none;
+  margin-top: 15px;
+  background: #4b5320;
+  color: #fff;
+}
+
+#downloadBtn:hover {
+  background: #606b33;
+}
+
+/* ======= History Section ======= */
+.history {
+  margin-top: 50px;
+  background: rgba(255, 255, 240, 0.95);
+  border: 1px solid #b2b266;
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 600px;
+  margin-left: auto;
+  margin-right: auto;
+  box-shadow: 0 5px 15px rgba(100, 100, 60, 0.2);
+  position: relative;
+  z-index: 5;
+}
+
+.history h2 {
+  color: #4b5320;
+  margin-bottom: 15px;
+}
+
+.history-item {
+  background: rgba(240, 240, 220, 0.95);
+  margin: 10px 0;
+  padding: 10px;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: all 0.3s ease;
+}
+
+.history-item:hover {
+  background: rgba(220, 220, 190, 0.9);
+  transform: scale(1.01);
+}
+
+.history-item img {
+  width: 60px;
+  height: 60px;
+  border-radius: 6px;
+  border: 1px solid #b2b266;
+}
+</style>
+</head>
+<body>
+
+<!-- Background Bubbles -->
+<script>
+for (let i = 0; i < 20; i++) {
+  const bubble = document.createElement('div');
+  bubble.classList.add('bubble');
+  document.body.appendChild(bubble);
+  const size = Math.random() * 60 + 20;
+  bubble.style.width = size + 'px';
+  bubble.style.height = size + 'px';
+  bubble.style.left = Math.random() * 100 + 'vw';
+  bubble.style.animationDuration = 10 + Math.random() * 10 + 's';
+  bubble.style.animationDelay = Math.random() * 5 + 's';
+}
+</script>
+
+<!-- Main QR Generator Container -->
+<div class="container">
+  <h1>🌿 QR Code Generator ✨</h1>
+
+  <input type="text" id="textInput" placeholder="Enter text to convert..."><br>
+
+  <label>📏 Size:</label>
+  <select id="qrSize">
+    <option value="150">150x150</option>
+    <option value="200" selected>200x200</option>
+    <option value="250">250x250</option>
+    <option value="300">300x300</option>
+  </select>
+
+  <label>🎨 Color:</label>
+  <input type="color" id="qrColor" value="#4b5320"><br>
+
+  <button onclick="generateQR()">🌱 Generate</button>
+  <button id="downloadBtn" onclick="downloadQR()">💾 Download</button>
+
+  <div id="qrcode"></div>
+</div>
+
+<!-- History Section -->
+<div class="history">
+  <h2>📜 History of Generated QRs</h2>
+  <div id="historyList"></div>
+</div>
+
+<!-- QRCode.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs/qrcode.min.js"></script>
+
+<script>
+const historyList = document.getElementById('historyList');
+const qrContainer = document.getElementById('qrcode');
+const downloadBtn = document.getElementById('downloadBtn');
+let currentQRUrl = "";
+
+// Generate QR
+function generateQR() {
+  const text = document.getElementById('textInput').value.trim();
+  const size = document.getElementById('qrSize').value;
+  const color = document.getElementById('qrColor').value;
+  qrContainer.innerHTML = "";
+  downloadBtn.style.display = "none";
+
+  if (text === "") {
+    alert("⚠️ Please enter some text first!");
+    return;
+  }
+
+  const qr = new QRCode(qrContainer, {
+    text: text,
+    width: parseInt(size),
+    height: parseInt(size),
+    colorDark: color,
+    colorLight: "#ffffff",
+    correctLevel: QRCode.CorrectLevel.H
+  });
+
+  setTimeout(() => {
+    const canvas = qrContainer.querySelector("canvas");
+    if (canvas) {
+      const dataUrl = canvas.toDataURL("image/png");
+      currentQRUrl = dataUrl;
+      downloadBtn.style.display = "inline-block";
+      saveToHistory(text, dataUrl);
+    }
+  }, 500);
+}
+
+// Download QR
+function downloadQR() {
+  const link = document.createElement('a');
+  link.href = currentQRUrl;
+  link.download = 'qr_code.png';
+  link.click();
+}
+
+// Save to History
+function saveToHistory(text, imgUrl) {
+  let history = JSON.parse(localStorage.getItem('qrHistory')) || [];
+  history.unshift({ text, imgUrl });
+  if (history.length > 5) history.pop();
+  localStorage.setItem('qrHistory', JSON.stringify(history));
+  renderHistory();
+}
+
+// Render History
+function renderHistory() {
+  const history = JSON.parse(localStorage.getItem('qrHistory')) || [];
+  historyList.innerHTML = "";
+  history.forEach(item => {
+    const div = document.createElement('div');
+    div.classList.add('history-item');
+    div.innerHTML = `
+      <span>📝 ${item.text}</span>
+      <img src="${item.imgUrl}" alt="QR">
+    `;
+    historyList.appendChild(div);
+  });
+}
+
+window.onload = renderHistory;
+</script>
+</body>
+</html>
